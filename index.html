@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CairoMove Analytics | Transportation and Traffic Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="bg-dark text-white py-4">
+    <div class="container">
+      <h1 class="h3 mb-1">Transportation and Traffic Dashboard</h1>
+      <p class="mb-0">CairoMove Analytics | Traffic volume, speed and accidents on five major roads</p>
+    </div>
+  </header>
+
+  <nav class="navbar navbar-expand-md navbar-dark bg-primary-dark sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <span class="navbar-brand">CairoMove</span>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+              aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="#filter">Filter</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kpis">Indicators</a></li>
+          <li class="nav-item"><a class="nav-link" href="#charts">Charts</a></li>
+          <li class="nav-item"><a class="nav-link" href="#data">Data table</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">Data transparency</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="container py-4">
+    <div id="errorBox" class="alert alert-danger d-none" role="alert"></div>
+
+    <!-- Filter and controls -->
+    <section id="filter" class="card p-3 mb-4" aria-label="Filter and controls">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label for="roadFilter" class="form-label fw-bold">Road</label>
+          <select id="roadFilter" class="form-select"></select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-8 d-flex flex-wrap gap-2">
+          <button id="resetBtn" type="button" class="btn btn-outline-secondary">Reset filter</button>
+          <button id="downloadBtn" type="button" class="btn btn-outline-primary">Download filtered data (CSV)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs (filled by JavaScript) -->
+    <section id="kpis" class="row g-3 mb-4" aria-label="Key performance indicators" aria-live="polite"></section>
+
+    <!-- Charts -->
+    <section id="charts" class="row g-3 mb-4" aria-label="Charts">
+      <div class="col-12 col-lg-6">
+        <div class="card p-3 h-100">
+          <h2 class="h6">Traffic volume by hour</h2>
+          <div class="chart-box"><canvas id="hourChart" role="img" aria-label="Bar chart of traffic volume by hour of the day" aria-describedby="hourText"></canvas></div>
+          <p id="hourText" class="finding"></p>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card p-3 h-100">
+          <h2 class="h6">Vehicle distribution</h2>
+          <div class="chart-box"><canvas id="vehicleChart" role="img" aria-label="Pie chart of the share of each vehicle type" aria-describedby="vehicleText"></canvas></div>
+          <p id="vehicleText" class="finding"></p>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card p-3 h-100">
+          <h2 class="h6">Accidents per road (all roads)</h2>
+          <div class="chart-box"><canvas id="roadChart" role="img" aria-label="Bar chart of the number of accidents on each road" aria-describedby="roadText"></canvas></div>
+          <p id="roadText" class="finding"></p>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card p-3 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h6 mb-0">Traffic trend by day</h2>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Choose the trend indicator">
+              <button type="button" id="trendVolume" class="btn btn-primary" aria-pressed="true">Volume</button>
+              <button type="button" id="trendSpeed" class="btn btn-outline-primary" aria-pressed="false">Average speed</button>
+            </div>
+          </div>
+          <div class="chart-box mt-2"><canvas id="trendChart" role="img" aria-label="Line chart of the daily traffic trend" aria-describedby="trendText"></canvas></div>
+          <p id="trendText" class="finding"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data table -->
+    <section id="data" class="card p-3 mb-4" aria-label="Data table">
+      <h2 class="h6">Traffic records</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-sm mb-2">
+          <caption class="visually-hidden">Traffic records for the selected road</caption>
+          <thead>
+            <tr><th scope="col">Road</th><th scope="col">Location</th><th scope="col">Date</th><th scope="col">Time</th>
+                <th scope="col">Vehicle type</th><th scope="col" class="text-end">Volume</th>
+                <th scope="col" class="text-end">Speed (km/h)</th><th scope="col" class="text-end">Accidents</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button id="prevBtn" type="button" class="btn btn-sm btn-outline-secondary">Previous</button>
+        <button id="nextBtn" type="button" class="btn btn-sm btn-outline-secondary">Next</button>
+        <span id="pageInfo" class="small" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- Data transparency -->
+    <section id="about" class="card p-3 mb-4" aria-label="Data transparency">
+      <h2 class="h6">Data transparency</h2>
+      <ul class="small mb-0">
+        <li><strong>Source:</strong> simulated dataset created for teaching purposes (no real traffic counts). Road names are real Cairo roads; the values are illustrative.</li>
+        <li><strong>Collection period:</strong> 1 to 14 November 2026, one record every 2 hours, for four vehicle types.</li>
+        <li><strong>Number of records:</strong> <span id="recordInfo"></span></li>
+        <li><strong>Cleaning:</strong> records with a missing or invalid volume, speed or accident count (empty, negative, not a number) are removed before any calculation.</li>
+        <li><strong>Methods:</strong> total volume = sum of volumes; average speed = sum(speed × volume) ÷ total volume (weighted by traffic); peak hour = the hour with the highest total volume; total accidents = sum of accident counts.</li>
+        <li><strong>Limitations:</strong> simulated data, short period (14 days), no weather or holiday information. Conclusions are illustrative only.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="text-center text-muted py-3">Data Visualization Project | Transportation and Traffic</footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+body { background: #eef4f7; color: #1b2a35; }
+.bg-primary-dark { background: #0b3c5d; }
+.skip-link { position: absolute; left: -999px; top: 0; background: #fff; color: #000; padding: .5rem 1rem; z-index: 2000; }
+.skip-link:focus { left: 0; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid #f2a33a; outline-offset: 2px; }
+.kpi { border: 0; border-radius: 12px; }
+.kpi small { color: #4a5b66; }
+.kpi .value { font-size: 1.7rem; font-weight: 700; color: #0b3c5d; }
+.card { border: 0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.chart-box { position: relative; height: 300px; }
+.finding { margin: .75rem 0 0; font-size: .9rem; color: #2c3e4a; border-left: 4px solid #0e7c86; padding-left: .6rem; }
+.text-muted { color: #566872 !important; }
+@media (max-width: 575.98px) {
+  .chart-box { height: 260px; }
+  .kpi .value { font-size: 1.4rem; }
+}
